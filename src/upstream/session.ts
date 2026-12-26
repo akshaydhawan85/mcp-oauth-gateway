@@ -52,7 +52,11 @@ export class UpstreamSessionManager {
     return this.deps.sealer.seal(JSON.stringify(data), grantId);
   }
 
-  async freshAccessToken(grant: Grant): Promise<string> {
+  async freshAccessToken(snapshot: Grant): Promise<string> {
+    // Always start from the stored grant: an earlier call (this request or another)
+    // may already have rotated the upstream refresh token.
+    const grant = await this.deps.stores.grants.get(snapshot.id);
+    if (!grant) throw new UpstreamSessionExpiredError();
     const data = this.open(grant);
     const nowS = Math.floor((this.deps.now ?? Date.now)() / 1000);
     if (data.expiresAt === undefined || data.expiresAt - REFRESH_SKEW_SECONDS > nowS) return data.accessToken;
