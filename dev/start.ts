@@ -13,7 +13,7 @@ import { listen } from './listen.js';
 const port = (name: string, def: number) => Number(process.env[name] ?? def);
 const [gw, idpL, ordersL, ticketsL] = await Promise.all([
   listen(port('GATEWAY_PORT', 4000)),
-  listen(port('IDP_PORT', 4100)),
+  listen(port('IDP_PORT', 4200)),
   listen(port('ORDERS_PORT', 4201)),
   listen(port('TICKETS_PORT', 4202)),
 ]);
